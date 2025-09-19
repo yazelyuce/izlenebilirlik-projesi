@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Et ve Et Ürünleri İzlenebilirlik Sistemi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding: 30px;
+    }
+    .card {
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .btn-custom {
+      border-radius: 20px;
+    }
+    h1 {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>İzlenebilirlik Sistemi</h1>
+
+    <!-- Ürün sorgulama -->
+    <div class="card p-4">
+      <h4>Ürün İzleme</h4>
+      <div class="input-group mb-3">
+        <input type="text" id="hayvanParti" class="form-control" placeholder="Hayvan Parti No (örn: P001)">
+        <button class="btn btn-primary btn-custom" onclick="urunGetir()">Ürünleri Getir</button>
+      </div>
+      <div id="urunSonuc"></div>
+    </div>
+
+    <!-- Sevkiyat sorgulama -->
+    <div class="card p-4">
+      <h4>Sevkiyat İzleme</h4>
+      <div class="input-group mb-3">
+        <input type="text" id="urunParti" class="form-control" placeholder="Ürün Parti No (örn: U001)">
+        <button class="btn btn-success btn-custom" onclick="sevkiyatGetir()">Sevkiyatları Getir</button>
+      </div>
+      <div id="sevkiyatSonuc"></div>
+    </div>
+  </div>
+
+  <script>
+    async function urunGetir() {
+      let parti = document.getElementById("hayvanParti").value;
+      let response = await fetch(`http://127.0.0.1:5000/urun/${parti}`);
+      let data = await response.json();
+
+      if (data.length === 0) {
+        document.getElementById("urunSonuc").innerHTML = "<div class='alert alert-warning'>Bu hayvan partisinden ürün bulunamadı.</div>";
+        return;
+      }
+
+      let html = "<table class='table table-bordered'><thead><tr><th>ID</th><th>Ürün Adı</th><th>Ürün Parti No</th><th>Hayvan Parti No</th><th>Üretim Tarihi</th><th>Son Kullanma Tarihi</th></tr></thead><tbody>";
+      data.forEach(item => {
+        html += `<tr>
+          <td>${item.id}</td>
+          <td>${item.urun_adi}</td>
+          <td>${item.urun_parti_no}</td>
+          <td>${item.kullanilan_hayvan_parti_no}</td>
+          <td>${item.uretim_tarihi}</td>
+          <td>${item.skt}</td>
+        </tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("urunSonuc").innerHTML = html;
+    }
+
+    async function sevkiyatGetir() {
+      let parti = document.getElementById("urunParti").value;
+      let response = await fetch(`http://127.0.0.1:5000/sevkiyat/${parti}`);
+      let data = await response.json();
+
+      if (data.length === 0) {
+        document.getElementById("sevkiyatSonuc").innerHTML = "<div class='alert alert-warning'>Bu ürün partisine ait sevkiyat bulunamadı.</div>";
+        return;
+      }
+
+      let html = "<table class='table table-striped'><thead><tr><th>ID</th><th>Ürün Parti No</th><th>Bayi</th><th>Çıkış Tarihi</th><th>Miktar</th></tr></thead><tbody>";
+      data.forEach(item => {
+        html += `<tr>
+          <td>${item.id}</td>
+          <td>${item.urun_parti_no}</td>
+          <td>${item.bayi}</td>
+          <td>${item.cikis_tarihi}</td>
+          <td>${item.miktar}</td>
+        </tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("sevkiyatSonuc").innerHTML = html;
+    }
+  </script>
+
+</body>
+</html>
